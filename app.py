@@ -5,7 +5,7 @@ import plotly.express as px
 
 # Page Configuration
 st.set_page_config(
-    page_title="Syrian Returnees and Arrivals from Lebanon During 2026",
+    page_title="Syrian Returnees and Arrivals from Lebanon 2026",
     page_icon="🗺️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -127,8 +127,8 @@ filtered_df = df[
 # ==================== EXECUTIVE HEADER ====================
 st.markdown("""
 <div class="main-header">
-    <h1>🗺️ Syrian Returnees and Arrivals from Lebanon During 2026</h1>
-    <p>Emergency Tracking (DTM - Round 25) | Comprehensive Humanitarian Needs, Demographic Profile & Livelihood Assessment</p>
+    <h1>🗺️ Syrian Returnees and Arrivals from Lebanon 2026</h1>
+    <p> Comprehensive Humanitarian Needs, Demographic Profile & Livelihood Assessment</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -201,7 +201,7 @@ for c in ['Total_Individuals', 'Locations', 'Syrians', 'Lebanese']:
     map_df[c] = map_df[c].astype(int)
 
 with col_map:
-    st.subheader("📍 Geographic Distribution Across Syria (Admin-1)")
+    st.subheader("📍 Geographic Distribution Across Syria")
     fig_map = px.choropleth(
         map_df,
         geojson=syria_geojson,

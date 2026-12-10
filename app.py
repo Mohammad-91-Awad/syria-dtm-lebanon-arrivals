@@ -3,60 +3,59 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-# إعدادات الصفحة
+# Page Configuration
 st.set_page_config(
-    page_title="Syria DTM - Arrivals from Lebanon (R25)",
+    page_title="Syrian Returnees and Arrivals from Lebanon During 2026",
     page_icon="🗺️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# تنسيق احترافي متوافق مع الثيم الفاتح واتجاه اللغة العربية (RTL)
+# Donor-Grade Executive Styling (Clean Light Theme, Left-to-Right)
 st.markdown("""
 <style>
     .main-header {
-        direction: rtl;
-        text-align: right;
         background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
         color: #ffffff;
-        padding: 22px 28px;
+        padding: 24px 30px;
         border-radius: 12px;
-        margin-bottom: 20px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
     }
     .main-header h1 {
         color: #ffffff !important;
         margin: 0;
-        font-size: 1.85rem;
+        font-size: 1.9rem;
+        font-weight: 800;
     }
     .main-header p {
         color: #cbd5e1 !important;
-        margin: 6px 0 0 0;
-        font-size: 1rem;
+        margin: 8px 0 0 0;
+        font-size: 1.02rem;
     }
     div[data-testid="stMetric"] {
         background-color: #f8fafc;
         border: 1px solid #cbd5e1;
-        padding: 15px 18px;
+        padding: 16px 20px;
         border-radius: 10px;
-        border-right: 5px solid #1d4ed8;
+        border-left: 5px solid #1d4ed8;
         box-shadow: 0 2px 4px rgba(0,0,0,0.04);
     }
     div[data-testid="stMetric"] label {
         color: #334155 !important;
         font-weight: 700 !important;
+        font-size: 0.9rem !important;
     }
     div[data-testid="stMetricValue"] {
         color: #0f172a !important;
     }
     .insight-box {
-        direction: rtl;
-        text-align: right;
         background-color: #eff6ff;
         border: 1px solid #bfdbfe;
-        border-right: 6px solid #1d4ed8;
-        padding: 18px 24px;
+        border-left: 6px solid #1d4ed8;
+        padding: 20px 26px;
         border-radius: 10px;
-        margin: 15px 0 22px 0;
+        margin: 18px 0 24px 0;
         color: #1e293b;
     }
     .insight-title {
@@ -67,13 +66,9 @@ st.markdown("""
     }
     .insight-box ul {
         margin: 0;
-        padding-right: 20px;
-        line-height: 1.8;
+        padding-left: 20px;
+        line-height: 1.75;
         font-size: 0.98rem;
-    }
-    h2, h3, .stSubheader {
-        direction: rtl;
-        text-align: right;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -106,20 +101,21 @@ def load_data():
 
 df, syria_geojson = load_data()
 
-# ==================== الشريط الجانبي (الفلاتر المتدرجة) ====================
-st.sidebar.header("🎛️ فلاتر التخصيص")
+# ==================== SIDEBAR (CASCADING FILTERS) ====================
+st.sidebar.title("🎛️ Interactive Filters")
+st.sidebar.caption("Filter displacement and humanitarian needs data by geography and vulnerability indicators:")
 
 all_govs = sorted(df['Governorate'].unique())
-selected_govs = st.sidebar.multiselect("1️⃣ المحافظة (Governorate):", options=all_govs, default=all_govs)
+selected_govs = st.sidebar.multiselect("1. Governorate:", options=all_govs, default=all_govs)
 
 available_districts = sorted(df[df['Governorate'].isin(selected_govs)]['District'].unique())
-selected_districts = st.sidebar.multiselect("2️⃣ المنطقة (District):", options=available_districts, default=available_districts)
+selected_districts = st.sidebar.multiselect("2. District:", options=available_districts, default=available_districts)
 
 all_needs = sorted(df['1st Priority Need'].unique())
-selected_needs = st.sidebar.multiselect("3️⃣ الاحتياج الأول (1st Priority Need):", options=all_needs, default=all_needs)
+selected_needs = st.sidebar.multiselect("3. First Priority Need:", options=all_needs, default=all_needs)
 
 all_suff = sorted(df['Income_Suff_Clean'].unique())
-selected_suff = st.sidebar.multiselect("4️⃣ كفاية الدخل (Income Sufficiency):", options=all_suff, default=all_suff)
+selected_suff = st.sidebar.multiselect("4. Income Sufficiency:", options=all_suff, default=all_suff)
 
 filtered_df = df[
     (df['Governorate'].isin(selected_govs)) &
@@ -128,19 +124,19 @@ filtered_df = df[
     (df['Income_Suff_Clean'].isin(selected_suff))
 ]
 
-# ==================== الترويسة الرئيسية ====================
+# ==================== EXECUTIVE HEADER ====================
 st.markdown("""
 <div class="main-header">
-    <h1>🗺️ لوحة تتبع وتحليل الوافدين من لبنان إلى سوريا (DTM - الجولة 25)</h1>
-    <p>تقييم الطوارئ (EMT) | تحليل شامل للتركيبة السكانية، الاحتياجات الإنسانية ذات الأولوية، وسبل العيش</p>
+    <h1>🗺️ Syrian Returnees and Arrivals from Lebanon During 2026</h1>
+    <p>Emergency Tracking (DTM - Round 25) | Comprehensive Humanitarian Needs, Demographic Profile & Livelihood Assessment</p>
 </div>
 """, unsafe_allow_html=True)
 
 if filtered_df.empty:
-    st.warning("⚠️ لا توجد بيانات مطابقة للفلاتر المختارة. يرجى تعديل خيارات التصفية من القائمة الجانبية.")
+    st.warning("⚠️ No records match the selected filters. Please adjust your selection in the sidebar.")
     st.stop()
 
-# ==================== 1. بطاقات المؤشرات الرئيسية (KPIs) ====================
+# ==================== 1. KEY PERFORMANCE INDICATORS (KPIs) ====================
 total_ind = filtered_df['Total number of individual  currently sleeping here'].sum()
 total_syr = filtered_df['Total number of Syrian currently sleeping here'].sum()
 total_leb = filtered_df['Total number of Lebanese currently sleeping here'].sum()
@@ -157,13 +153,13 @@ risk_locs = (filtered_df['Do returnees facing any  problems or risks?'].str.stri
 risk_pct = (risk_locs / total_locs * 100) if total_locs > 0 else 0
 
 k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("👥 إجمالي الوافدين", f"{total_ind:,}", f"{total_locs:,} موقع تقييمي")
-k2.metric("🇸🇾 المواطنون السوريون", f"{total_syr:,}", f"{(total_syr/total_ind*100) if total_ind else 0:.1f}%")
-k3.metric("🇱🇧 المواطنون اللبنانيون", f"{total_leb:,}", f"{(total_leb/total_ind*100) if total_ind else 0:.2f}%")
-k4.metric("🧒 الأطفال (<18 عاماً)", f"{total_children:,}", f"{children_pct:.1f}% من الإجمالي")
-k5.metric("⚠️ مواقع تواجه مخاطر", f"{risk_locs:,}", f"{risk_pct:.1f}% من المواقع", delta_color="inverse")
+k1.metric("👥 Total Arrivals", f"{total_ind:,}", f"{total_locs:,} Assessed Locations")
+k2.metric("🇸🇾 Syrian Returnees", f"{total_syr:,}", f"{(total_syr/total_ind*100) if total_ind else 0:.1f}% of Total")
+k3.metric("🇱🇧 Lebanese Arrivals", f"{total_leb:,}", f"{(total_leb/total_ind*100) if total_ind else 0:.2f}% of Total")
+k4.metric("🧒 Children (<18 Years)", f"{total_children:,}", f"{children_pct:.1f}% of Population")
+k5.metric("⚠️ Locations with Risks", f"{risk_locs:,}", f"{risk_pct:.1f}% of Locations", delta_color="inverse")
 
-# ==================== 2. الاستنتاجات الذكية الديناميكية (Key Insights) ====================
+# ==================== 2. DYNAMIC KEY INSIGHTS FOR DONORS ====================
 top_gov_row = filtered_df.groupby('Governorate')['Total number of individual  currently sleeping here'].sum().sort_values(ascending=False)
 top_gov_name = top_gov_row.index[0]
 top_gov_val = top_gov_row.iloc[0]
@@ -180,20 +176,19 @@ not_suff_share = (not_suff_locs / len(working_df) * 100) if len(working_df) > 0 
 
 st.markdown(f"""
 <div class="insight-box">
-    <div class="insight-title">💡 أبرز الاستنتاجات الفورية (Key Insights) للنطاق المحدد:</div>
+    <div class="insight-title">💡 Executive Key Insights (Selected Scope):</div>
     <ul>
-        <li><b>التركز الجغرافي:</b> تتصدر محافظة <b>{top_gov_name}</b> قائمة الاستقبال بـ <b>{top_gov_val:,} فرداً</b> (ما يعادل <b>{top_gov_share:.1f}%</b> من إجمالي الوافدين في النطاق المحدد عبر <b>{total_govs}</b> محافظات).</li>
-        <li><b>الأولوية الإنسانية القصوى:</b> يمثل <b>"{top_need_name}"</b> الاحتياج الأول في <b>{top_need_locs:,} موقعاً</b> (بنسبة <b>{top_need_share:.1f}%</b> من المواقع المقيمة).</li>
-        <li><b>التركيبة الديموغرافية الهشة:</b> يشكل الأطفال دون 18 عاماً نسبة <b>{children_pct:.1f}%</b> (<b>{total_children:,} طفلاً</b>)، مما يضاعف الحاجة لخدمات التعليم وحماية الطفل.</li>
-        <li><b>فجوة سبل العيش:</b> يعمل الوافدون في <b>{len(working_df):,} موقعاً</b>، إلا أن الدخل <b>غير كافٍ على الإطلاق</b> لتغطية الاحتياجات الأساسية في <b>{not_suff_share:.1f}%</b> من تلك المواقع.</li>
+        <li><b>Geographic Concentration:</b> <b>{top_gov_name}</b> hosts the highest concentration of arrivals with <b>{top_gov_val:,} individuals</b>, accounting for <b>{top_gov_share:.1f}%</b> of the total population across <b>{total_govs}</b> governorates.</li>
+        <li><b>Urgent Humanitarian Priority:</b> <b>"{top_need_name}"</b> is reported as the #1 priority need across <b>{top_need_locs:,} locations</b> (<b>{top_need_share:.1f}%</b> of all assessed communities).</li>
+        <li><b>Child Vulnerability:</b> Children under 18 represent <b>{children_pct:.1f}%</b> (<b>{total_children:,} children</b>), underscoring urgent funding needs for education, nutrition, and child protection interventions.</li>
+        <li><b>Severe Livelihood Gap:</b> While arrivals engage in income-generating activities in <b>{len(working_df):,} locations</b>, earnings are reported as <b>not sufficient at all</b> to cover basic needs in <b>{not_suff_share:.1f}%</b> of those communities.</li>
     </ul>
 </div>
 """, unsafe_allow_html=True)
 
-# ==================== 3. خريطة سوريا الرسمية وترتيب المحافظات ====================
+# ==================== 3. OFFICIAL SYRIA CHOROPLETH MAP & RANKING ====================
 col_map, col_bar = st.columns([1.3, 1])
 
-# دمج جميع المحافظات الـ 14 لضمان رسم كامل خريطة سوريا حتى لو تم فلترة بعض المحافظات
 all_govs_meta = df[['Governorate', 'Governorate Pcode']].drop_duplicates()
 agg_df = filtered_df.groupby(['Governorate Pcode'], as_index=False).agg(
     Total_Individuals=('Total number of individual  currently sleeping here', 'sum'),
@@ -206,7 +201,7 @@ for c in ['Total_Individuals', 'Locations', 'Syrians', 'Lebanese']:
     map_df[c] = map_df[c].astype(int)
 
 with col_map:
-    st.subheader("📍 التوزع الجغرافي على خريطة سوريا الرسمية")
+    st.subheader("📍 Geographic Distribution Across Syria (Admin-1)")
     fig_map = px.choropleth(
         map_df,
         geojson=syria_geojson,
@@ -222,7 +217,12 @@ with col_map:
             "Governorate Pcode": False
         },
         color_continuous_scale="YlOrRd",
-        labels={"Total_Individuals": "عدد الأفراد"}
+        labels={
+            "Total_Individuals": "Total Arrivals",
+            "Locations": "Assessed Locations",
+            "Syrians": "Syrian Returnees",
+            "Lebanese": "Lebanese Arrivals"
+        }
     )
     fig_map.update_geos(
         fitbounds="locations",
@@ -233,12 +233,12 @@ with col_map:
         margin={"r": 0, "t": 10, "l": 0, "b": 0},
         height=470,
         paper_bgcolor="#f8fafc",
-        coloraxis_colorbar=dict(title="عدد الوافدين")
+        coloraxis_colorbar=dict(title="Arrivals")
     )
     st.plotly_chart(fig_map, use_container_width=True)
 
 with col_bar:
-    st.subheader("📊 المحافظات الأكثر استقبالاً")
+    st.subheader("📊 Host Governorates Ranking")
     gov_sorted = map_df[map_df['Total_Individuals'] > 0].sort_values(by="Total_Individuals", ascending=True)
     fig_gov = px.bar(
         gov_sorted,
@@ -248,7 +248,7 @@ with col_bar:
         text_auto=",",
         color="Total_Individuals",
         color_continuous_scale="Blues",
-        labels={"Total_Individuals": "إجمالي الوافدين", "Governorate": "المحافظة"}
+        labels={"Total_Individuals": "Total Arrivals (Individuals)", "Governorate": "Governorate"}
     )
     fig_gov.update_layout(
         showlegend=False,
@@ -262,54 +262,54 @@ with col_bar:
 
 st.divider()
 
-# ==================== 4. تبويبات التحليل التفصيلي ====================
+# ==================== 4. SECTORAL & HUMANITARIAN TABS ====================
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🎯 الاحتياجات الأولوية",
-    "👨‍👩‍👧‍👦 التركيبة الديموغرافية",
-    "💼 العمل وكفاية الدخل",
-    "⚠️ مخاطر الحماية"
+    "🎯 Priority Needs",
+    "👨‍👩‍👧‍👦 Demographic Profile",
+    "💼 Livelihoods & Income",
+    "⚠️ Protection Risks"
 ])
 
 with tab1:
     c_n1, c_n2 = st.columns(2)
     with c_n1:
         needs1_df = filtered_df['1st Priority Need'].value_counts().reset_index()
-        needs1_df.columns = ['الاحتياج', 'عدد المواقع']
-        fig_n1 = px.pie(needs1_df, names='الاحتياج', values='عدد المواقع', title="الاحتياج الأول (1st Priority Need)", hole=0.45)
+        needs1_df.columns = ['Priority Need', 'Locations']
+        fig_n1 = px.pie(needs1_df, names='Priority Need', values='Locations', title="1st Priority Need (by Assessed Locations)", hole=0.45)
         st.plotly_chart(fig_n1, use_container_width=True)
     with c_n2:
         needs2_df = filtered_df['2nd Priority Need'].dropna().str.strip().value_counts().reset_index()
-        needs2_df.columns = ['الاحتياج', 'عدد المواقع']
-        fig_n2 = px.bar(needs2_df.head(7), x='عدد المواقع', y='الاحتياج', orientation='h', title="الاحتياج الثاني (2nd Priority Need)", text_auto=True, color_discrete_sequence=['#f97316'])
+        needs2_df.columns = ['Priority Need', 'Locations']
+        fig_n2 = px.bar(needs2_df.head(7), x='Locations', y='Priority Need', orientation='h', title="2nd Priority Need (Top 7 Sectors)", text_auto=True, color_discrete_sequence=['#f97316'])
         fig_n2.update_layout(yaxis={'categoryorder': 'total ascending'})
         st.plotly_chart(fig_n2, use_container_width=True)
 
 with tab2:
     demo_data = pd.DataFrame({
-        'الفئة': ['رجال (Men)', 'نساء (Women)', 'فتيات (Girls)', 'فتيان (Boys)'],
-        'سوريون': [
+        'Demographic Group': ['Adult Men', 'Adult Women', 'Girls (<18)', 'Boys (<18)'],
+        'Syrian Returnees': [
             filtered_df['# Male (Syrian nationals)'].sum(),
             filtered_df['# Female (Syrian nationals)'].sum(),
             filtered_df['# girls (Syrian nationals)'].sum(),
             filtered_df['# Boys (Syrian nationals)'].sum()
         ],
-        'لبنانيون': [
+        'Lebanese Arrivals': [
             filtered_df['# Male (Lebanese nationals)'].sum(),
             filtered_df['# Female (Lebanese nationals)'].sum(),
             filtered_df['# girls (Lebanese nationals)'].sum(),
             filtered_df['# Boys (Lebanese nationals)'].sum()
         ]
     })
-    demo_melted = demo_data.melt(id_vars='الفئة', var_name='الجنسية', value_name='العدد')
-    fig_demo = px.bar(demo_melted, x='الفئة', y='العدد', color='الجنسية', barmode='group', text_auto=',', title="توزيع الوافدين حسب العمر والجنس والجنسية")
+    demo_melted = demo_data.melt(id_vars='Demographic Group', var_name='Nationality', value_name='Individuals')
+    fig_demo = px.bar(demo_melted, x='Demographic Group', y='Individuals', color='Nationality', barmode='group', text_auto=',', title="Age, Gender, and Nationality Disaggregation")
     st.plotly_chart(fig_demo, use_container_width=True)
 
 with tab3:
     c_w1, c_w2 = st.columns(2)
     with c_w1:
         suff_df = filtered_df['Income_Suff_Clean'].value_counts().reset_index()
-        suff_df.columns = ['كفاية الدخل', 'عدد المواقع']
-        fig_suff = px.pie(suff_df, names='كفاية الدخل', values='عدد المواقع', title="مدى كفاية الدخل لتغطية الاحتياجات الأساسية", hole=0.4)
+        suff_df.columns = ['Income Sufficiency', 'Locations']
+        fig_suff = px.pie(suff_df, names='Income Sufficiency', values='Locations', title="Income Sufficiency to Cover Basic Needs", hole=0.4)
         st.plotly_chart(fig_suff, use_container_width=True)
     with c_w2:
         inc_cols = [c for c in filtered_df.columns if c.startswith('What are the main sources of income')]
@@ -318,9 +318,9 @@ with tab3:
             lbl = c.split('/')[1].strip()
             cnt = (filtered_df[c].astype(str).str.strip() == '1').sum()
             if cnt > 0:
-                inc_list.append({'مصدر الدخل': lbl, 'عدد المواقع': cnt})
-        inc_df = pd.DataFrame(inc_list).sort_values(by='عدد المواقع', ascending=True)
-        fig_inc = px.bar(inc_df, x='عدد المواقع', y='مصدر الدخل', orientation='h', text_auto=True, title="أهم مصادر الدخل للوافدين", color_discrete_sequence=['#10b981'])
+                inc_list.append({'Income Source': lbl, 'Locations': cnt})
+        inc_df = pd.DataFrame(inc_list).sort_values(by='Locations', ascending=True)
+        fig_inc = px.bar(inc_df, x='Locations', y='Income Source', orientation='h', text_auto=True, title="Primary Sources of Income (Reported Locations)", color_discrete_sequence=['#10b981'])
         st.plotly_chart(fig_inc, use_container_width=True)
 
 with tab4:
@@ -329,13 +329,13 @@ with tab4:
     for c in risk_cols:
         lbl = c.split('/')[1].strip().split('(')[0].strip()
         cnt = (filtered_df[c].astype(str).str.strip() == '1').sum()
-        risk_list.append({'نوع الخطر': lbl, 'عدد المواقع': cnt})
-    risk_df = pd.DataFrame(risk_list).sort_values(by='عدد المواقع', ascending=True)
-    fig_risk = px.bar(risk_df, x='عدد المواقع', y='نوع الخطر', orientation='h', text_auto=True, title="مخاطر الحماية والمشاكل التي يواجهها العائدون", color_discrete_sequence=['#ef4444'])
+        risk_list.append({'Protection Risk': lbl, 'Locations': cnt})
+    risk_df = pd.DataFrame(risk_list).sort_values(by='Locations', ascending=True)
+    fig_risk = px.bar(risk_df, x='Locations', y='Protection Risk', orientation='h', text_auto=True, title="Reported Protection Concerns & Risks", color_discrete_sequence=['#ef4444'])
     st.plotly_chart(fig_risk, use_container_width=True)
 
-# ==================== 5. جدول البيانات التفاعلي وزر التحميل ====================
-st.subheader("📋 استكشاف البيانات التفصيلية على مستوى المواقع")
+# ==================== 5. LOCATION-LEVEL DATA EXPLORER & EXPORT ====================
+st.subheader("📋 Location-Level Humanitarian Data Explorer")
 display_cols = [
     'Governorate', 'District', 'Sub-district', 'Location',
     'Total number of individual  currently sleeping here',
@@ -343,13 +343,19 @@ display_cols = [
     'Total number of Lebanese currently sleeping here',
     '1st Priority Need', 'Income_Suff_Clean'
 ]
-table_df = filtered_df[display_cols].sort_values(by='Total number of individual  currently sleeping here', ascending=False)
+table_df = filtered_df[display_cols].rename(columns={
+    'Total number of individual  currently sleeping here': 'Total Arrivals',
+    'Total number of Syrian currently sleeping here': 'Syrian Returnees',
+    'Total number of Lebanese currently sleeping here': 'Lebanese Arrivals',
+    'Income_Suff_Clean': 'Income Sufficiency'
+}).sort_values(by='Total Arrivals', ascending=False)
+
 st.dataframe(table_df, use_container_width=True, height=350)
 
 csv_export = table_df.to_csv(index=False).encode('utf-8-sig')
 st.download_button(
-    label="📥 تحميل البيانات المفلترة (CSV)",
+    label="📥 Download Filtered Dataset (CSV)",
     data=csv_export,
-    file_name="syria_dtm_filtered_data.csv",
+    file_name="Syrian_Returnees_Arrivals_Lebanon_2026_Filtered.csv",
     mime="text/csv"
 )

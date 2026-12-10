@@ -176,7 +176,7 @@ not_suff_share = (not_suff_locs / len(working_df) * 100) if len(working_df) > 0 
 
 st.markdown(f"""
 <div class="insight-box">
-    <div class="insight-title">💡 Executive Key Insights (Selected Scope):</div>
+    <div class="insight-title">💡 Key Insights :</div>
     <ul>
         <li><b>Geographic Concentration:</b> <b>{top_gov_name}</b> hosts the highest concentration of arrivals with <b>{top_gov_val:,} individuals</b>, accounting for <b>{top_gov_share:.1f}%</b> of the total population across <b>{total_govs}</b> governorates.</li>
         <li><b>Urgent Humanitarian Priority:</b> <b>"{top_need_name}"</b> is reported as the #1 priority need across <b>{top_need_locs:,} locations</b> (<b>{top_need_share:.1f}%</b> of all assessed communities).</li>
@@ -238,7 +238,7 @@ with col_map:
     st.plotly_chart(fig_map, use_container_width=True)
 
 with col_bar:
-    st.subheader("📊 Host Governorates Ranking")
+    st.subheader("📊 Total Arrivals Governorate")
     gov_sorted = map_df[map_df['Total_Individuals'] > 0].sort_values(by="Total_Individuals", ascending=True)
     fig_gov = px.bar(
         gov_sorted,

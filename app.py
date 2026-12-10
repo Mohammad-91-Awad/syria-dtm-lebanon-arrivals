@@ -238,7 +238,7 @@ with col_map:
     st.plotly_chart(fig_map, use_container_width=True)
 
 with col_bar:
-    st.subheader("📊 Total Arrivals Governorate")
+    st.subheader("📊 Total Arrivals by Governorate")
     gov_sorted = map_df[map_df['Total_Individuals'] > 0].sort_values(by="Total_Individuals", ascending=True)
     fig_gov = px.bar(
         gov_sorted,

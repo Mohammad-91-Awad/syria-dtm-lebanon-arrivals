@@ -11,29 +11,69 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# تنسيق CSS مخصص لبطاقات KPIs والاستنتاجات
+# تنسيق احترافي متوافق مع الثيم الفاتح واتجاه اللغة العربية (RTL)
 st.markdown("""
 <style>
+    .main-header {
+        direction: rtl;
+        text-align: right;
+        background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 100%);
+        color: #ffffff;
+        padding: 22px 28px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+    .main-header h1 {
+        color: #ffffff !important;
+        margin: 0;
+        font-size: 1.85rem;
+    }
+    .main-header p {
+        color: #cbd5e1 !important;
+        margin: 6px 0 0 0;
+        font-size: 1rem;
+    }
     div[data-testid="stMetric"] {
-        background-color: #1e293b;
-        border: 1px solid #334155;
-        padding: 16px 20px;
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        padding: 15px 18px;
         border-radius: 10px;
-        border-left: 5px solid #38bdf8;
+        border-right: 5px solid #1d4ed8;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+    div[data-testid="stMetric"] label {
+        color: #334155 !important;
+        font-weight: 700 !important;
+    }
+    div[data-testid="stMetricValue"] {
+        color: #0f172a !important;
     }
     .insight-box {
-        background-color: #0f172a;
-        border: 1px solid #334155;
-        border-left: 5px solid #10b981;
-        padding: 15px 20px;
-        border-radius: 8px;
-        margin-bottom: 15px;
+        direction: rtl;
+        text-align: right;
+        background-color: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-right: 6px solid #1d4ed8;
+        padding: 18px 24px;
+        border-radius: 10px;
+        margin: 15px 0 22px 0;
+        color: #1e293b;
     }
     .insight-title {
-        color: #38bdf8;
-        font-weight: bold;
-        font-size: 1.05rem;
-        margin-bottom: 8px;
+        color: #1e3a8a;
+        font-weight: 800;
+        font-size: 1.15rem;
+        margin-bottom: 10px;
+    }
+    .insight-box ul {
+        margin: 0;
+        padding-right: 20px;
+        line-height: 1.8;
+        font-size: 0.98rem;
+    }
+    h2, h3, .stSubheader {
+        direction: rtl;
+        text-align: right;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -67,26 +107,20 @@ def load_data():
 df, syria_geojson = load_data()
 
 # ==================== الشريط الجانبي (الفلاتر المتدرجة) ====================
-st.sidebar.title("🎛️ لوحة التحكم والفلاتر")
-st.sidebar.markdown("استخدم الفلاتر لتخصيص التحليل على مستوى المحافظات والمناطق:")
+st.sidebar.header("🎛️ فلاتر التخصيص")
 
-# 1. فلتر المحافظة
 all_govs = sorted(df['Governorate'].unique())
 selected_govs = st.sidebar.multiselect("1️⃣ المحافظة (Governorate):", options=all_govs, default=all_govs)
 
-# 2. فلتر المنطقة (يتحدث تلقائياً حسب المحافظات المختارة)
 available_districts = sorted(df[df['Governorate'].isin(selected_govs)]['District'].unique())
 selected_districts = st.sidebar.multiselect("2️⃣ المنطقة (District):", options=available_districts, default=available_districts)
 
-# 3. فلتر الاحتياج الأول
 all_needs = sorted(df['1st Priority Need'].unique())
 selected_needs = st.sidebar.multiselect("3️⃣ الاحتياج الأول (1st Priority Need):", options=all_needs, default=all_needs)
 
-# 4. فلتر كفاية الدخل
 all_suff = sorted(df['Income_Suff_Clean'].unique())
 selected_suff = st.sidebar.multiselect("4️⃣ كفاية الدخل (Income Sufficiency):", options=all_suff, default=all_suff)
 
-# تطبيق الفلاتر
 filtered_df = df[
     (df['Governorate'].isin(selected_govs)) &
     (df['District'].isin(selected_districts)) &
@@ -95,8 +129,12 @@ filtered_df = df[
 ]
 
 # ==================== الترويسة الرئيسية ====================
-st.title("🗺️ لوحة تتبع وتحليل الوافدين من لبنان إلى سوريا (DTM - الجولة 25)")
-st.markdown("**تقييم الطوارئ (EMT)** | بيانات شاملة للتركيبة السكانية، الاحتياجات الإنسانية، وسبل العيش عبر المحافظات السورية.")
+st.markdown("""
+<div class="main-header">
+    <h1>🗺️ لوحة تتبع وتحليل الوافدين من لبنان إلى سوريا (DTM - الجولة 25)</h1>
+    <p>تقييم الطوارئ (EMT) | تحليل شامل للتركيبة السكانية، الاحتياجات الإنسانية ذات الأولوية، وسبل العيش</p>
+</div>
+""", unsafe_allow_html=True)
 
 if filtered_df.empty:
     st.warning("⚠️ لا توجد بيانات مطابقة للفلاتر المختارة. يرجى تعديل خيارات التصفية من القائمة الجانبية.")
@@ -152,19 +190,24 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-# ==================== 3. الخريطة الرسمية وترتيب المحافظات ====================
-col_map, col_bar = st.columns([1.35, 1])
+# ==================== 3. خريطة سوريا الرسمية وترتيب المحافظات ====================
+col_map, col_bar = st.columns([1.3, 1])
 
-map_df = filtered_df.groupby(['Governorate', 'Governorate Pcode'], as_index=False).agg(
+# دمج جميع المحافظات الـ 14 لضمان رسم كامل خريطة سوريا حتى لو تم فلترة بعض المحافظات
+all_govs_meta = df[['Governorate', 'Governorate Pcode']].drop_duplicates()
+agg_df = filtered_df.groupby(['Governorate Pcode'], as_index=False).agg(
     Total_Individuals=('Total number of individual  currently sleeping here', 'sum'),
     Locations=('Location', 'count'),
     Syrians=('Total number of Syrian currently sleeping here', 'sum'),
     Lebanese=('Total number of Lebanese currently sleeping here', 'sum')
 )
+map_df = all_govs_meta.merge(agg_df, on='Governorate Pcode', how='left').fillna(0)
+for c in ['Total_Individuals', 'Locations', 'Syrians', 'Lebanese']:
+    map_df[c] = map_df[c].astype(int)
 
 with col_map:
     st.subheader("📍 التوزع الجغرافي على خريطة سوريا الرسمية")
-    fig_map = px.choropleth_mapbox(
+    fig_map = px.choropleth(
         map_df,
         geojson=syria_geojson,
         locations="Governorate Pcode",
@@ -179,18 +222,24 @@ with col_map:
             "Governorate Pcode": False
         },
         color_continuous_scale="YlOrRd",
-        mapbox_style="carto-darkmatter",
-        zoom=5.7,
-        center={"lat": 34.85, "lon": 38.6},
-        opacity=0.85,
         labels={"Total_Individuals": "عدد الأفراد"}
     )
-    fig_map.update_layout(margin={"r": 0, "t": 0, "l": 0, "b": 0}, height=460)
+    fig_map.update_geos(
+        fitbounds="locations",
+        visible=False,
+        bgcolor="rgba(0,0,0,0)"
+    )
+    fig_map.update_layout(
+        margin={"r": 0, "t": 10, "l": 0, "b": 0},
+        height=470,
+        paper_bgcolor="#f8fafc",
+        coloraxis_colorbar=dict(title="عدد الوافدين")
+    )
     st.plotly_chart(fig_map, use_container_width=True)
 
 with col_bar:
     st.subheader("📊 المحافظات الأكثر استقبالاً")
-    gov_sorted = map_df.sort_values(by="Total_Individuals", ascending=True)
+    gov_sorted = map_df[map_df['Total_Individuals'] > 0].sort_values(by="Total_Individuals", ascending=True)
     fig_gov = px.bar(
         gov_sorted,
         x="Total_Individuals",
@@ -201,7 +250,14 @@ with col_bar:
         color_continuous_scale="Blues",
         labels={"Total_Individuals": "إجمالي الوافدين", "Governorate": "المحافظة"}
     )
-    fig_gov.update_layout(showlegend=False, coloraxis_showscale=False, height=460, margin={"r": 10, "t": 10, "l": 10, "b": 10})
+    fig_gov.update_layout(
+        showlegend=False,
+        coloraxis_showscale=False,
+        height=470,
+        margin={"r": 15, "t": 10, "l": 10, "b": 10},
+        plot_bgcolor="#ffffff",
+        paper_bgcolor="#f8fafc"
+    )
     st.plotly_chart(fig_gov, use_container_width=True)
 
 st.divider()

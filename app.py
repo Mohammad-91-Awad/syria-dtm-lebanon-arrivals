@@ -5,7 +5,7 @@ import plotly.express as px
 
 # Page Configuration
 st.set_page_config(
-    page_title="Syrian Returnees and Arrivals from Lebanon 2026",
+    page_title="Syrian Returnees and Arrivals from Lebanon Nov 2026",
     page_icon="🗺️",
     layout="wide",
     initial_sidebar_state="expanded"

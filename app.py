@@ -127,7 +127,7 @@ filtered_df = df[
 # ==================== EXECUTIVE HEADER ====================
 st.markdown("""
 <div class="main-header">
-    <h1>🗺️ Syrian Returnees and Arrivals from Lebanon 2026</h1>
+    <h1>🗺️ Syrian Returnees and Arrivals from Lebanon Nov 2026</h1>
     <p> Comprehensive Humanitarian Needs, Demographic Profile & Livelihood Assessment</p>
 </div>
 """, unsafe_allow_html=True)
